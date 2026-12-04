@@ -14,6 +14,7 @@ from app.database import Base
 def utc_now():
     """Current time in UTC. Saved with every new row."""
     return datetime.now(timezone.utc)
+<<<<<<< HEAD
 
 
 class User(Base):
@@ -26,3 +27,5 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(100))
     role: Mapped[str] = mapped_column(String(10), default="user")  # "user" or "admin"
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+=======
+>>>>>>> 292a68b961170d2174b0fccdb565ad2e60b83501

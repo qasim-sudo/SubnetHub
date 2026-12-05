@@ -13,6 +13,8 @@ from app.responses import error
 from app.routers import health
 from app.routers import whoami
 from app.routers import auth
+from app.routers import labs
+from app.routers import subnets
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("subnethub")
@@ -69,7 +71,6 @@ def handle_unexpected_error(request: Request, exc: Exception):
 API_PREFIX = "/api/v1"
 app.include_router(health.router, prefix=API_PREFIX)
 app.include_router(whoami.router, prefix=API_PREFIX)
-<<<<<<< HEAD
 app.include_router(auth.router, prefix=API_PREFIX)
-=======
->>>>>>> 292a68b961170d2174b0fccdb565ad2e60b83501
+app.include_router(labs.router, prefix=API_PREFIX)
+app.include_router(subnets.router, prefix=API_PREFIX)

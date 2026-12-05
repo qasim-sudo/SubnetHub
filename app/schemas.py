@@ -56,3 +56,29 @@ class PasswordChangeIn(BaseModel):
     @classmethod
     def password_not_too_long(cls, value):
         return check_password_length(value)
+
+
+# ---------- Labs and subnets ----------
+
+class LabIn(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+    building: str = Field(default="", max_length=100)
+    description: str = Field(default="", max_length=1000)
+
+
+class SubnetIn(BaseModel):
+    lab_id: int
+    cidr: str = Field(min_length=9, max_length=18, examples=["10.10.1.0/24"])
+    gateway: str = Field(min_length=7, max_length=15, examples=["10.10.1.1"])
+    description: str = Field(default="", max_length=1000)
+
+
+class SubnetUpdate(BaseModel):
+    """PATCH: only the fields you send are changed. The CIDR itself cannot change."""
+    gateway: str | None = Field(default=None, min_length=7, max_length=15)
+    description: str | None = Field(default=None, max_length=1000)
+
+
+class ReserveIn(BaseModel):
+    ip: str = Field(min_length=7, max_length=15)
+    note: str = Field(min_length=2, max_length=500)

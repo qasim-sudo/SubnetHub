@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.deps import get_current_user, require_admin
-from app.models import Lab, Subnet, User
+from app.models import IpRequest, Lab, Subnet, User
 from app.responses import success
 from app.schemas import LabIn
 
@@ -89,6 +89,9 @@ def delete_lab(lab_id: int, admin: User = Depends(require_admin), db: Session = 
     lab = get_lab_or_404(db, lab_id)
     if find_lab_subnet(db, lab.id) is not None:
         raise HTTPException(status_code=400, detail="Delete the lab's subnet first")
+    request = db.scalars(select(IpRequest).where(IpRequest.lab_id == lab.id)).first()
+    if request is not None:
+        raise HTTPException(status_code=400, detail="This lab has IP requests, it cannot be deleted")
     db.delete(lab)
     db.commit()
     return success(None, "Lab deleted")

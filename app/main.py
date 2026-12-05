@@ -15,6 +15,8 @@ from app.routers import whoami
 from app.routers import auth
 from app.routers import labs
 from app.routers import subnets
+from app.routers import devices
+from app.routers import ip_requests
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("subnethub")
@@ -74,3 +76,5 @@ app.include_router(whoami.router, prefix=API_PREFIX)
 app.include_router(auth.router, prefix=API_PREFIX)
 app.include_router(labs.router, prefix=API_PREFIX)
 app.include_router(subnets.router, prefix=API_PREFIX)
+app.include_router(devices.router, prefix=API_PREFIX)
+app.include_router(ip_requests.router, prefix=API_PREFIX)

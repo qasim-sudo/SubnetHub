@@ -3,9 +3,16 @@
 Bad input makes FastAPI raise a validation error, which app/main.py turns into a 400.
 """
 
+import re
 from datetime import time
 
 from pydantic import BaseModel, Field, field_validator
+
+# Example: AA:BB:CC:DD:EE:FF or aa-bb-cc-dd-ee-ff
+MAC_PATTERN = re.compile(r"^[0-9A-Fa-f]{2}([:-][0-9A-Fa-f]{2}){5}$")
+
+DEVICE_TYPES = ["laptop", "desktop", "phone", "tablet", "printer", "server", "other"]
+
 
 def clean_email(value):
     """Trim and lowercase an email, and do a simple format check."""
@@ -81,4 +88,39 @@ class SubnetUpdate(BaseModel):
 
 class ReserveIn(BaseModel):
     ip: str = Field(min_length=7, max_length=15)
+    note: str = Field(min_length=2, max_length=500)
+
+
+# ---------- Devices and IP requests ----------
+
+class DeviceIn(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+    device_type: str
+    mac: str = Field(examples=["AA:BB:CC:DD:EE:FF"])
+
+    @field_validator("device_type")
+    @classmethod
+    def type_is_known(cls, value):
+        value = value.strip().lower()
+        if value not in DEVICE_TYPES:
+            raise ValueError("must be one of: " + ", ".join(DEVICE_TYPES))
+        return value
+
+    @field_validator("mac")
+    @classmethod
+    def mac_is_valid(cls, value):
+        value = value.strip()
+        if not MAC_PATTERN.match(value):
+            raise ValueError("must look like AA:BB:CC:DD:EE:FF")
+        # Save every MAC in the same style: upper case with colons.
+        return value.upper().replace("-", ":")
+
+
+class IpRequestIn(BaseModel):
+    device_id: int
+    lab_id: int
+    reason: str = Field(default="", max_length=500)
+
+
+class RejectIn(BaseModel):
     note: str = Field(min_length=2, max_length=500)

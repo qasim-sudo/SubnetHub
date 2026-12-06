@@ -23,7 +23,7 @@ logger = logging.getLogger("subnethub")
 
 app = FastAPI(
     title="SubnetHub API",
-    description="University subnet management and network access control (Phase 1)",
+    description="University subnet management (Phase 1)",
     version="1.0.0",
 )
 

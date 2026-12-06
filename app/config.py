@@ -44,7 +44,6 @@ JWT_ALGORITHM = "HS256"
 JWT_EXPIRE_MINUTES = int(os.environ.get("JWT_EXPIRE_MINUTES", "30"))
 FERNET_KEY = os.environ["FERNET_KEY"]
 SERVER_IP = os.environ["SERVER_IP"]
-TIMEZONE = os.environ.get("TIMEZONE", "Asia/Karachi")
 
 # "true" turns on the Secure cookie flag (only for HTTPS, Phase 3).
 COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "false").strip().lower() == "true"

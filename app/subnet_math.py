@@ -1,4 +1,4 @@
-"""Subnet math with Python's ipaddress module (IPAM = IP Address Management).
+"""Subnet math with Python's ipaddress module.
 
 These functions do not touch the database. They raise ValueError with a clear
 message when something is wrong, and the routes turn that into a 400.
@@ -63,7 +63,7 @@ def find_overlap(network, existing_cidrs):
     return None
 
 
-def subnet_details(cidr, gateway, allocated_count, reserved_count):
+def subnet_details(cidr, gateway, used_count):
     """All the numbers an admin wants to see about one subnet."""
     network = ipaddress.ip_network(cidr)
     # Usable hosts = all addresses minus the network and broadcast addresses.
@@ -71,7 +71,7 @@ def subnet_details(cidr, gateway, allocated_count, reserved_count):
     first_usable = network.network_address + 1
     last_usable = network.broadcast_address - 1
     # The gateway takes one usable address too.
-    free = total_usable - 1 - allocated_count - reserved_count
+    free = total_usable - 1 - used_count
     return {
         "network_address": str(network.network_address),
         "broadcast_address": str(network.broadcast_address),
@@ -81,8 +81,7 @@ def subnet_details(cidr, gateway, allocated_count, reserved_count):
         "last_usable": str(last_usable),
         "total_usable": total_usable,
         "gateway": gateway,
-        "allocated": allocated_count,
-        "reserved": reserved_count,
+        "used": used_count,
         "free": free,
     }
 

@@ -17,6 +17,7 @@ from app.routers import labs
 from app.routers import subnets
 from app.routers import devices
 from app.routers import ip_requests
+from app.routers import allocations
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("subnethub")
@@ -78,3 +79,4 @@ app.include_router(labs.router, prefix=API_PREFIX)
 app.include_router(subnets.router, prefix=API_PREFIX)
 app.include_router(devices.router, prefix=API_PREFIX)
 app.include_router(ip_requests.router, prefix=API_PREFIX)
+app.include_router(allocations.router, prefix=API_PREFIX)

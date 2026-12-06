@@ -4,10 +4,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import ipam
+from app import subnet_math
 from app.database import get_db
 from app.deps import get_current_user, require_admin
-from app.models import Lab, Subnet, User
+from app.models import IpAllocation, Lab, Subnet, User
 from app.responses import success
 from app.schemas import SubnetIn, SubnetUpdate
 
@@ -21,11 +21,14 @@ def get_subnet_or_404(db, subnet_id):
     return subnet
 
 
+def count_used_ips(db, subnet_id):
+    """How many IPs of this subnet are given to devices right now."""
+    rows = db.scalars(select(IpAllocation).where(IpAllocation.subnet_id == subnet_id)).all()
+    return len(rows)
+
+
 def subnet_to_dict(db, subnet):
     lab = db.get(Lab, subnet.lab_id)
-    # No IPs are given out yet (that comes with allocations), so nothing is used.
-    device_count = 0
-    reserved_count = 0
     data = {
         "id": subnet.id,
         "lab_id": subnet.lab_id,
@@ -34,7 +37,8 @@ def subnet_to_dict(db, subnet):
         "description": subnet.description,
         "created_at": subnet.created_at,
     }
-    details = ipam.subnet_details(subnet.cidr, subnet.gateway, device_count, reserved_count)
+    used_count = count_used_ips(db, subnet.id)
+    details = subnet_math.subnet_details(subnet.cidr, subnet.gateway, used_count)
     data.update(details)
     return data
 
@@ -65,11 +69,11 @@ def create_subnet(body: SubnetIn, admin: User = Depends(require_admin),
         raise HTTPException(status_code=400, detail="This lab already has a subnet")
 
     try:
-        network = ipam.parse_subnet_cidr(body.cidr)
+        network = subnet_math.parse_subnet_cidr(body.cidr)
     except ValueError as problem:
         raise HTTPException(status_code=400, detail=str(problem))
     try:
-        gateway_address = ipam.check_host_in_network(network, body.gateway)
+        gateway_address = subnet_math.check_host_in_network(network, body.gateway)
     except ValueError as problem:
         raise HTTPException(status_code=400, detail="Gateway problem: " + str(problem))
 
@@ -77,7 +81,7 @@ def create_subnet(body: SubnetIn, admin: User = Depends(require_admin),
     existing_cidrs = []
     for subnet in db.scalars(select(Subnet)).all():
         existing_cidrs.append(subnet.cidr)
-    overlap = ipam.find_overlap(network, existing_cidrs)
+    overlap = subnet_math.find_overlap(network, existing_cidrs)
     if overlap is not None:
         raise HTTPException(status_code=400, detail=str(network) + " overlaps existing subnet " + overlap)
 
@@ -95,10 +99,15 @@ def update_subnet(subnet_id: int, body: SubnetUpdate, admin: User = Depends(requ
     subnet = get_subnet_or_404(db, subnet_id)
     if body.gateway is not None:
         try:
-            address = ipam.check_host_in_network(ipam.parse_subnet_cidr(subnet.cidr), body.gateway)
+            address = subnet_math.check_host_in_network(subnet_math.parse_subnet_cidr(subnet.cidr), body.gateway)
         except ValueError as problem:
             raise HTTPException(status_code=400, detail="Gateway problem: " + str(problem))
         new_gateway = str(address)
+        # The new gateway must not be an IP that a device already has.
+        query = select(IpAllocation).where(IpAllocation.subnet_id == subnet.id,
+                                           IpAllocation.ip_address == new_gateway)
+        if db.scalars(query).first() is not None:
+            raise HTTPException(status_code=400, detail=new_gateway + " is already in use")
         subnet.gateway = new_gateway
     if body.description is not None:
         subnet.description = body.description
@@ -110,6 +119,8 @@ def update_subnet(subnet_id: int, body: SubnetUpdate, admin: User = Depends(requ
 def delete_subnet(subnet_id: int, admin: User = Depends(require_admin),
                   db: Session = Depends(get_db)):
     subnet = get_subnet_or_404(db, subnet_id)
+    if count_used_ips(db, subnet.id) > 0:
+        raise HTTPException(status_code=400, detail="Subnet still has IPs in use, release them first")
     db.delete(subnet)
     db.commit()
     return success(None, "Subnet deleted")

@@ -4,7 +4,6 @@ Bad input makes FastAPI raise a validation error, which app/main.py turns into a
 """
 
 import re
-from datetime import time
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -84,11 +83,6 @@ class SubnetUpdate(BaseModel):
     """PATCH: only the fields you send are changed. The CIDR itself cannot change."""
     gateway: str | None = Field(default=None, min_length=7, max_length=15)
     description: str | None = Field(default=None, max_length=1000)
-
-
-class ReserveIn(BaseModel):
-    ip: str = Field(min_length=7, max_length=15)
-    note: str = Field(min_length=2, max_length=500)
 
 
 # ---------- Devices and IP requests ----------

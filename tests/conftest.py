@@ -70,7 +70,6 @@ def make_client():
 @pytest.fixture
 def client(make_client):
     return make_client("127.0.0.1")
-<<<<<<< HEAD
 
 
 # ---------- Helpers for logged-in tests ----------
@@ -129,5 +128,3 @@ def admin_client(make_client, create_user):
     test_client = make_client("127.0.0.1")
     login(test_client, "admin@test.com")
     return test_client
-=======
->>>>>>> 292a68b961170d2174b0fccdb565ad2e60b83501

@@ -1,14 +1,14 @@
-"""Tests for subnet math (app/ipam.py) and the labs and subnets routes."""
+"""Tests for subnet math (app/subnet_math.py) and the labs and subnets routes."""
 
 import pytest
 
-from app import ipam
+from app import subnet_math
 
 
 # ---------- Subnet math, no database needed ----------
 
 def test_subnet_details_for_a_24():
-    details = ipam.subnet_details("10.10.1.0/24", "10.10.1.1", 0, 0)
+    details = subnet_math.subnet_details("10.10.1.0/24", "10.10.1.1", 0)
     assert details["network_address"] == "10.10.1.0"
     assert details["broadcast_address"] == "10.10.1.255"
     assert details["netmask"] == "255.255.255.0"
@@ -19,51 +19,51 @@ def test_subnet_details_for_a_24():
 
 
 def test_subnet_details_for_a_28():
-    details = ipam.subnet_details("10.10.4.0/28", "10.10.4.1", 2, 1)
+    details = subnet_math.subnet_details("10.10.4.0/28", "10.10.4.1", 3)
     assert details["broadcast_address"] == "10.10.4.15"
     assert details["total_usable"] == 14
-    assert details["free"] == 14 - 1 - 2 - 1
+    assert details["free"] == 14 - 1 - 3
 
 
 def test_cidr_with_host_bits_is_rejected_with_hint():
     with pytest.raises(ValueError) as problem:
-        ipam.parse_subnet_cidr("192.168.1.5/24")
+        subnet_math.parse_subnet_cidr("192.168.1.5/24")
     assert "192.168.1.0/24" in str(problem.value)
 
 
 def test_prefix_limits():
     with pytest.raises(ValueError):
-        ipam.parse_subnet_cidr("10.0.0.0/8")
+        subnet_math.parse_subnet_cidr("10.0.0.0/8")
     with pytest.raises(ValueError):
-        ipam.parse_subnet_cidr("10.0.0.0/31")
-    assert str(ipam.parse_subnet_cidr("10.0.0.0/30")) == "10.0.0.0/30"
+        subnet_math.parse_subnet_cidr("10.0.0.0/31")
+    assert str(subnet_math.parse_subnet_cidr("10.0.0.0/30")) == "10.0.0.0/30"
 
 
 def test_gateway_checks():
-    network = ipam.parse_subnet_cidr("10.10.1.0/24")
-    ipam.check_host_in_network(network, "10.10.1.1")
+    network = subnet_math.parse_subnet_cidr("10.10.1.0/24")
+    subnet_math.check_host_in_network(network, "10.10.1.1")
     with pytest.raises(ValueError):
-        ipam.check_host_in_network(network, "10.10.2.1")  # outside
+        subnet_math.check_host_in_network(network, "10.10.2.1")  # outside
     with pytest.raises(ValueError):
-        ipam.check_host_in_network(network, "10.10.1.0")  # network address
+        subnet_math.check_host_in_network(network, "10.10.1.0")  # network address
     with pytest.raises(ValueError):
-        ipam.check_host_in_network(network, "10.10.1.255")  # broadcast address
+        subnet_math.check_host_in_network(network, "10.10.1.255")  # broadcast address
 
 
 def test_overlap_found():
-    network = ipam.parse_subnet_cidr("10.10.1.128/25")
-    assert ipam.find_overlap(network, ["10.10.2.0/24", "10.10.1.0/24"]) == "10.10.1.0/24"
-    assert ipam.find_overlap(network, ["10.10.2.0/24"]) is None
+    network = subnet_math.parse_subnet_cidr("10.10.1.128/25")
+    assert subnet_math.find_overlap(network, ["10.10.2.0/24", "10.10.1.0/24"]) == "10.10.1.0/24"
+    assert subnet_math.find_overlap(network, ["10.10.2.0/24"]) is None
 
 
 def test_next_free_ip_skips_gateway_and_used():
     used = {"10.10.1.2", "10.10.1.3"}
-    assert ipam.find_next_free_ip("10.10.1.0/24", "10.10.1.1", used) == "10.10.1.4"
+    assert subnet_math.find_next_free_ip("10.10.1.0/24", "10.10.1.1", used) == "10.10.1.4"
 
 
 def test_next_free_ip_none_when_full():
     # A /30 has 2 usable hosts: .1 (gateway) and .2.
-    assert ipam.find_next_free_ip("10.0.0.0/30", "10.0.0.1", {"10.0.0.2"}) is None
+    assert subnet_math.find_next_free_ip("10.0.0.0/30", "10.0.0.1", {"10.0.0.2"}) is None
 
 
 # ---------- Labs and subnets routes ----------

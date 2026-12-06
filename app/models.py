@@ -3,9 +3,9 @@
 We never write SQL by joining strings; SQLAlchemy builds safe queries for us.
 """
 
-from datetime import datetime, time, timezone
+from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, Time, UniqueConstraint
+from sqlalchemy import DateTime, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -86,25 +86,6 @@ class IpAllocation(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     subnet_id: Mapped[int] = mapped_column(ForeignKey("subnets.id"))
     ip_address: Mapped[str] = mapped_column(String(15))
-    # Empty (NULL) for reserved addresses such as a printer.
-    device_id: Mapped[int | None] = mapped_column(ForeignKey("devices.id"), nullable=True)
-    kind: Mapped[str] = mapped_column(String(10))  # "device" or "reserved"
-    note: Mapped[str] = mapped_column(Text, default="")
+    device_id: Mapped[int] = mapped_column(ForeignKey("devices.id"))
     allocated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
     allocated_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
-
-
-class AllocationHistory(Base):
-    """A permanent record of every allocate, release, reserve and unreserve."""
-    __tablename__ = "allocation_history"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    # Plain numbers, no foreign keys: the history must stay even after a subnet
-    # or device is deleted.
-    subnet_id: Mapped[int] = mapped_column(Integer)
-    ip_address: Mapped[str] = mapped_column(String(15))
-    device_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    action: Mapped[str] = mapped_column(String(12))  # allocated/released/reserved/unreserved
-    done_by: Mapped[int] = mapped_column(Integer)
-    note: Mapped[str] = mapped_column(Text, default="")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)

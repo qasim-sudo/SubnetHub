@@ -31,7 +31,7 @@ def register(body: RegisterIn, db: Session = Depends(get_db)):
     if existing is not None:
         raise HTTPException(status_code=400, detail="This email is already registered")
 
-    # New accounts are always normal users. Admins are made with scripts/create_admin.py.
+    # New accounts are always normal users. Admins are made with scripts/setup_db.py.
     user = User(
         full_name=body.full_name.strip(),
         email=body.email,

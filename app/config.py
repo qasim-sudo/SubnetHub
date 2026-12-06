@@ -33,7 +33,7 @@ def check_fernet_key(key):
     try:
         Fernet(key)
     except ValueError:
-        stop_with_message("FERNET_KEY is not a valid key. Make one with: uv run python -m scripts.gen_keys")
+        stop_with_message("FERNET_KEY is not a valid key. Make one with: uv run python -m scripts.setup_db keys")
 
 
 check_required_settings()

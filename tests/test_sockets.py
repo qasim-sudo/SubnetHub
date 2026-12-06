@@ -1,6 +1,6 @@
 """Socket tests 1 and 3 on one laptop: start server.py, run client.py, check the reply.
 
-Tests 2 and 4 need another machine; see scripts/remote_client_docker.sh and docs/SOCKET_TESTS.md.
+Tests 2 and 4 need the partner's laptop; see docs/SOCKET_TESTS.md.
 """
 
 import socket

@@ -17,7 +17,7 @@ def test_health_with_database_up(client):
 
 
 def test_database_check_is_false_when_database_is_down():
-    # Port 1 has no PostgreSQL, like after "docker compose stop db".
+    # Port 1 has no PostgreSQL, like after "sudo systemctl stop postgresql16".
     broken_engine = create_engine("postgresql+psycopg2://nobody:nothing@127.0.0.1:1/none",
                                   connect_args={"connect_timeout": 3})
     assert check_database(broken_engine) is False

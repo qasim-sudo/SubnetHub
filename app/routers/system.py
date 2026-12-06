@@ -1,8 +1,11 @@
-"""GET /api/v1/whoami: shows the client IP the server sees, and local or remote."""
+"""System routes: GET /health (is the server and database up?) and GET /whoami (who is connecting?)."""
+
+import socket
 
 from fastapi import APIRouter, Request
 
 from app.config import SERVER_IP
+from app.database import check_database, engine
 from app.responses import success
 
 router = APIRouter(tags=["system"])
@@ -22,6 +25,22 @@ def is_local_ip(client_ip):
     if client_ip == SERVER_IP:
         return True
     return False
+
+
+@router.get("/health")
+def health():
+    database_ok = check_database(engine)
+    data = {
+        "hostname": socket.gethostname(),
+        # Read from .env on purpose: gethostbyname() would give 127.0.1.1 on some Linux setups.
+        "server_ip": SERVER_IP,
+        "database": database_ok,
+    }
+    if database_ok:
+        message = "Server is up, database reachable"
+    else:
+        message = "Server is up, database NOT reachable"
+    return success(data, message)
 
 
 @router.get("/whoami")

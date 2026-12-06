@@ -10,8 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.responses import error
-from app.routers import health
-from app.routers import whoami
+from app.routers import system
 from app.routers import auth
 from app.routers import labs
 from app.routers import subnets
@@ -72,8 +71,7 @@ def handle_unexpected_error(request: Request, exc: Exception):
 
 # Every route lives under /api/v1 so a future v2 can live next to it.
 API_PREFIX = "/api/v1"
-app.include_router(health.router, prefix=API_PREFIX)
-app.include_router(whoami.router, prefix=API_PREFIX)
+app.include_router(system.router, prefix=API_PREFIX)
 app.include_router(auth.router, prefix=API_PREFIX)
 app.include_router(labs.router, prefix=API_PREFIX)
 app.include_router(subnets.router, prefix=API_PREFIX)

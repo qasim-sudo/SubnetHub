@@ -78,11 +78,14 @@ Client 172.16.22.141:38086 disconnected
 
 `tests/test_sockets.py` starts `server.py` in a subprocess and checks test 1, test 3, a REMOTE answer, a clear "Connection refused" message (no traceback), and that the server keeps serving after a client disconnects without sending anything. Run with `uv run pytest tests/test_sockets.py`.
 
-## Table to fill in (official run with two laptops)
+## Results table (official run)
 
-| Test | Server binds to | Client connects to | Client runs on | Expected | Client IP the server saw | Reply / result | Screenshot |
-|---|---|---|---|---|---|---|---|
-| 1 | 127.0.0.1 | 127.0.0.1 | Qasim's laptop | Connected, LOCAL, 127.0.0.1 | | | |
-| 2 | 127.0.0.1 | Qasim's LAN IP | Ali's laptop | Connection refused | (none) | | |
-| 3 | 0.0.0.0 | Qasim's LAN IP | Qasim's laptop | Connected, LOCAL, own LAN IP | | | |
-| 4 | 0.0.0.0 | Qasim's LAN IP | Ali's laptop | Connected, REMOTE, Ali's IP | | | |
+Server: Qasim's laptop, LAN IP `172.21.85.216`. Partner: an Android phone (Termux), IP `172.21.85.73`.
+The laptop was connected to the phone's Wi-Fi hotspot. Ports 9000 and 8000 were opened in the laptop's firewall (firewalld) for the test.
+
+| Test | Server binds to | Client connects to | Client runs on | Expected | Client IP the server saw | Reply / result |
+|---|---|---|---|---|---|---|
+| 1 | 127.0.0.1 | 127.0.0.1 | Qasim's laptop | Connected, LOCAL, 127.0.0.1 | 127.0.0.1 | Connected, LOCAL |
+| 2 | 127.0.0.1 | 172.21.85.216 | Phone | Connection refused | (none) | Connection refused |
+| 3 | 0.0.0.0 | 172.21.85.216 | Qasim's laptop | Connected, LOCAL, own LAN IP | 172.21.85.216 | Connected, LOCAL |
+| 4 | 0.0.0.0 | 172.21.85.216 | Phone | Connected, REMOTE, partner's IP | 172.21.85.73 | Connected, REMOTE |

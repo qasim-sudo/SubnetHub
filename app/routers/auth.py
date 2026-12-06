@@ -6,11 +6,10 @@ from sqlalchemy.orm import Session
 
 from app.config import COOKIE_NAME, COOKIE_SECURE, JWT_EXPIRE_MINUTES
 from app.database import get_db
-from app.deps import get_current_user
 from app.models import User
 from app.responses import success
 from app.schemas import LoginIn, PasswordChangeIn, RegisterIn
-from app.security import create_access_token, hash_password, verify_password
+from app.security import create_access_token, get_current_user, hash_password, verify_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 

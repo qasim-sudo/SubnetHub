@@ -6,10 +6,10 @@ from sqlalchemy.orm import Session
 
 from app import subnet_math
 from app.database import get_db
-from app.deps import get_current_user, require_admin
 from app.models import IpAllocation, Lab, Subnet, User
 from app.responses import success
 from app.schemas import SubnetIn, SubnetUpdate
+from app.security import get_current_user, require_admin
 
 router = APIRouter(prefix="/subnets", tags=["subnets"])
 

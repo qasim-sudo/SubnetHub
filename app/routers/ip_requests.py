@@ -10,10 +10,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.deps import get_current_user, require_admin
 from app.models import Device, IpAllocation, IpRequest, Lab, User
 from app.responses import success
 from app.schemas import IpRequestIn, RejectIn
+from app.security import get_current_user, require_admin
 
 router = APIRouter(prefix="/ip-requests", tags=["ip requests"])
 

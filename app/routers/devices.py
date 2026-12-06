@@ -5,11 +5,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.deps import get_current_user
 from app.models import Device, IpAllocation, IpRequest, User
 from app.responses import success
 from app.schemas import DeviceIn
-from app.security import decrypt_text, encrypt_text
+from app.security import decrypt_text, encrypt_text, get_current_user
 
 router = APIRouter(prefix="/devices", tags=["devices"])
 

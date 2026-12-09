@@ -6,6 +6,7 @@ import { api } from '../api.js'
 const fullName = ref('')
 const email = ref('')
 const password = ref('')
+const confirmPassword = ref('')
 const errorMessage = ref('')
 const successMessage = ref('')
 const busy = ref(false)
@@ -13,6 +14,11 @@ const busy = ref(false)
 async function register() {
   errorMessage.value = ''
   successMessage.value = ''
+  // Check here first, so a typo in the password is caught before anything is sent.
+  if (password.value !== confirmPassword.value) {
+    errorMessage.value = 'Passwords do not match.'
+    return
+  }
   busy.value = true
   const body = { full_name: fullName.value, email: email.value, password: password.value }
   const result = await api('POST', '/auth/register', body)
@@ -26,6 +32,7 @@ async function register() {
   fullName.value = ''
   email.value = ''
   password.value = ''
+  confirmPassword.value = ''
 }
 </script>
 
@@ -46,6 +53,10 @@ async function register() {
       <label class="field">
         <span class="label">Password (at least 8 characters)</span>
         <input v-model="password" type="password" required minlength="8" autocomplete="new-password">
+      </label>
+      <label class="field">
+        <span class="label">Confirm password</span>
+        <input v-model="confirmPassword" type="password" required minlength="8" autocomplete="new-password">
       </label>
 
       <div v-if="errorMessage" class="message error">{{ errorMessage }}</div>

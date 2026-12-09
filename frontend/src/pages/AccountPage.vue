@@ -8,6 +8,7 @@ import { currentUser, logout } from '../auth.js'
 const router = useRouter()
 const oldPassword = ref('')
 const newPassword = ref('')
+const confirmPassword = ref('')
 const errorMessage = ref('')
 const successMessage = ref('')
 const busy = ref(false)
@@ -15,6 +16,10 @@ const busy = ref(false)
 async function changePassword() {
   errorMessage.value = ''
   successMessage.value = ''
+  if (newPassword.value !== confirmPassword.value) {
+    errorMessage.value = 'New passwords do not match.'
+    return
+  }
   busy.value = true
   const body = { old_password: oldPassword.value, new_password: newPassword.value }
   const result = await api('PUT', '/auth/password', body)
@@ -27,6 +32,7 @@ async function changePassword() {
   successMessage.value = 'Password changed.'
   oldPassword.value = ''
   newPassword.value = ''
+  confirmPassword.value = ''
 }
 
 async function logoutAndLeave() {
@@ -58,6 +64,10 @@ async function logoutAndLeave() {
       <label class="field">
         <span class="label">New password (at least 8 characters)</span>
         <input v-model="newPassword" type="password" required minlength="8" autocomplete="new-password">
+      </label>
+      <label class="field">
+        <span class="label">Confirm new password</span>
+        <input v-model="confirmPassword" type="password" required minlength="8" autocomplete="new-password">
       </label>
 
       <div v-if="errorMessage" class="message error">{{ errorMessage }}</div>

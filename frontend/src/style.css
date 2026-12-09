@@ -423,21 +423,9 @@ select:focus {
 /* status filter buttons on the admin requests page */
 .filters {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 14px;
-}
-
-.actions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.note-input {
-  padding: 6px 10px;
-  font-size: 13px;
-  width: 180px;
 }
 
 /* ---------- dropdowns ----------

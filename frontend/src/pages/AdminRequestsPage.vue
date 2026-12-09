@@ -84,39 +84,136 @@ onMounted(loadRequests)
   <div v-if="errorMessage" class="message error">{{ errorMessage }}</div>
   <div v-if="successMessage" class="message success">{{ successMessage }}</div>
 
-  <div class="card table-card">
-    <div class="label">Requests ({{ requests.length }})</div>
-    <p v-if="requests.length === 0" class="hint">No {{ statusFilter }} requests.</p>
-    <table v-else class="table">
-      <thead>
-        <tr>
-          <th>Device</th>
-          <th>Lab</th>
-          <th>User id</th>
-          <th>Reason</th>
-          <th>Status</th>
-          <th>Sent</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="item in requests" :key="item.id">
-          <td>{{ item.device_name }}</td>
-          <td>{{ item.lab_name }}</td>
-          <td class="mono">{{ item.requested_by }}</td>
-          <td class="muted">{{ item.reason }}</td>
-          <td><span class="badge" :class="item.status">{{ item.status }}</span></td>
-          <td class="muted">{{ formatDate(item.created_at) }}</td>
-          <td>
-            <div v-if="item.status === 'pending'" class="actions">
-              <button class="btn small" @click="approve(item)">Approve</button>
-              <input v-model="notes[item.id]" type="text" placeholder="Reason for rejecting" class="note-input">
-              <button class="btn outline small" @click="reject(item)">Reject</button>
-            </div>
-            <span v-else class="muted">{{ item.admin_note }}</span>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  <h2 class="section-title">Requests <span class="count">{{ requests.length }}</span></h2>
+  <p v-if="requests.length === 0" class="card hint">No {{ statusFilter }} requests.</p>
+
+  <!-- one card per request: details on the left, the decision on the right -->
+  <article class="card request" v-for="item in requests" :key="item.id">
+    <div class="request-info">
+      <div class="request-top">
+        <span class="device-name">{{ item.device_name }}</span>
+        <span class="badge" :class="item.status">{{ item.status }}</span>
+      </div>
+      <div class="request-meta">
+        <span>{{ item.lab_name }}</span>
+        <span class="mono">user #{{ item.requested_by }}</span>
+        <span>{{ formatDate(item.created_at) }}</span>
+      </div>
+      <p v-if="item.reason" class="request-reason">"{{ item.reason }}"</p>
+      <p v-else class="request-reason muted">No reason given.</p>
+    </div>
+
+    <div v-if="item.status === 'pending'" class="request-actions">
+      <input v-model="notes[item.id]" type="text" placeholder="Reason for rejecting">
+      <div class="action-buttons">
+        <button class="btn outline small" @click="reject(item)">Reject</button>
+        <button class="btn small" @click="approve(item)">Approve</button>
+      </div>
+    </div>
+    <div v-else class="request-actions">
+      <div class="label">Admin note</div>
+      <div v-if="item.admin_note">{{ item.admin_note }}</div>
+      <div v-else class="muted">none</div>
+    </div>
+  </article>
 </template>
+
+<style scoped>
+.section-title {
+  font-size: 12px;
+  font-weight: normal;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--muted);
+  margin: 24px 0 12px 0;
+}
+
+.count {
+  display: inline-block;
+  margin-left: 6px;
+  color: var(--text);
+}
+
+/* details take the free space, the decision column has a fixed width */
+.request {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.request-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.device-name {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* lab, user and date on one line, separated by a dot */
+.request-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.request-meta span + span::before {
+  content: "\00B7";
+  margin-right: 16px;
+}
+
+.request-reason {
+  margin: 10px 0 0 0;
+  font-size: 14px;
+}
+
+.request-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-left: 1px solid var(--line);
+  padding-left: 24px;
+}
+
+.request-actions input {
+  width: 100%;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* phones: the decision goes under the details */
+@media (max-width: 760px) {
+  .request {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  /* lab, user and date each on their own line, without the dots */
+  .request-meta {
+    flex-direction: column;
+  }
+
+  .request-meta span + span::before {
+    content: none;
+  }
+
+  .request-actions {
+    border-left: none;
+    padding-left: 0;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+  }
+}
+</style>

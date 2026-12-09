@@ -388,3 +388,15 @@ select:focus {
 .table tr:last-child td {
   border-bottom: none;
 }
+
+/* request status colours: approved = solid, rejected = red, pending = plain */
+.badge.approved {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+
+.badge.rejected {
+  border-color: var(--accent);
+  color: var(--accent);
+}

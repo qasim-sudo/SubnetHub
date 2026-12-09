@@ -4,6 +4,7 @@
 import { ref, onMounted } from 'vue'
 import { api } from '../api.js'
 import { isAdmin } from '../auth.js'
+import { formatDate } from '../format.js'
 
 // Same list as DEVICE_TYPES in the backend (app/schemas.py).
 const deviceTypes = ['laptop', 'desktop', 'phone', 'tablet', 'printer', 'server', 'other']
@@ -53,10 +54,6 @@ async function deleteDevice(device) {
   }
   successMessage.value = 'Device "' + device.name + '" deleted.'
   await loadDevices()
-}
-
-function formatDate(text) {
-  return new Date(text).toLocaleString()
 }
 
 onMounted(loadDevices)

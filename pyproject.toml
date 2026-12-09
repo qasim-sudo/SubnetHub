@@ -6,11 +6,13 @@ dependencies = [
     "bcrypt>=5.1.0",
     "cryptography>=51.0.0",
     "fastapi>=0.165.1",
+    "gunicorn>=27.0.1",
     "psycopg2-binary>=2.9.13",
     "pyjwt>=2.15.1",
     "python-dotenv>=1.2.4",
     "sqlalchemy>=2.1.9",
     "uvicorn>=0.55.0",
+    "uvicorn-worker>=0.4.0",
 ]
 
 [dependency-groups]

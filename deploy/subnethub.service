@@ -1,0 +1,25 @@
+# systemd service for the SubnetHub backend on VM2 (bsai25006-api, 192.168.6.20).
+# Copy to /etc/systemd/system/subnethub.service, then:
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now subnethub
+# "enable" makes it start again by itself after a reboot.
+
+[Unit]
+Description=SubnetHub backend (FastAPI with gunicorn and uvicorn workers)
+# Start after the network has its IP (we bind to 192.168.6.20) and after PostgreSQL.
+After=network-online.target postgresql.service
+Wants=network-online.target postgresql.service
+
+[Service]
+User=subnethub
+Group=subnethub
+# The app reads its .env from this folder.
+WorkingDirectory=/opt/subnethub
+# 2 uvicorn workers under gunicorn, listening only on VM2's lab IP, port 8000.
+ExecStart=/opt/subnethub/.venv/bin/gunicorn app.main:app --worker-class uvicorn_worker.UvicornWorker --workers 2 --bind 192.168.6.20:8000
+# If it crashes, start it again after 3 seconds.
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

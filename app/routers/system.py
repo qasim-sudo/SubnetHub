@@ -50,5 +50,14 @@ def whoami(request: Request):
         where = "local"
     else:
         where = "remote"
-    data = {"client_ip": client_ip, "server_ip": SERVER_IP, "connection": where}
+    data = {
+        "client_ip": client_ip,
+        "server_ip": SERVER_IP,
+        "connection": where,
+        # Behind Nginx (Phase 2) the TCP client is Nginx itself, and Nginx puts the
+        # browser's IP in the X-Real-IP header. We only SHOW it: a client that talks
+        # to the backend directly could write any value there, so local/remote is
+        # still decided by the TCP connection above.
+        "x_real_ip": request.headers.get("x-real-ip"),
+    }
     return success(data, "You are connecting from a " + where + " machine")

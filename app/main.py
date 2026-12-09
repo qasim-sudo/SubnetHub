@@ -36,8 +36,14 @@ async def log_every_request(request: Request, call_next):
     client_ip = "unknown"
     if request.client is not None:
         client_ip = request.client.host
-    logger.info("%s %s -> %s (client %s)", request.method, request.url.path,
-                response.status_code, client_ip)
+    # Behind Nginx, the real browser IP is in the X-Real-IP header (Nginx adds it).
+    real_ip = request.headers.get("x-real-ip")
+    if real_ip is None:
+        logger.info("%s %s -> %s (client %s)", request.method, request.url.path,
+                    response.status_code, client_ip)
+    else:
+        logger.info("%s %s -> %s (client %s, X-Real-IP %s)", request.method, request.url.path,
+                    response.status_code, client_ip, real_ip)
     return response
 
 

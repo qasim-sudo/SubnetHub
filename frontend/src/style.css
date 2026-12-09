@@ -1,0 +1,263 @@
+/* SubnetHub theme: dark and minimal, with one red accent.
+   The colours are CSS variables, so switching dark/light only swaps the variables. */
+
+@font-face {
+  font-family: "Doto";
+  src: url("/fonts/Doto.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root,
+:root[data-theme="dark"] {
+  --bg: #000000;
+  --surface: #0d0d0d;
+  --line: #2a2a2a;
+  --text: #f2f2f2;
+  --muted: #8c8c8c;
+  --accent: #d71921;
+  --dot: rgba(255, 255, 255, 0.07);
+  --input-bg: #050505;
+}
+
+:root[data-theme="light"] {
+  --bg: #f2f2ef;
+  --surface: #ffffff;
+  --line: #d6d6d2;
+  --text: #0b0b0b;
+  --muted: #666666;
+  --accent: #d71921;
+  --dot: rgba(0, 0, 0, 0.08);
+  --input-bg: #fafaf8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg);
+  /* the small dot grid in the background */
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 18px 18px;
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+a {
+  color: inherit;
+}
+
+.mono {
+  font-family: ui-monospace, "JetBrains Mono", "DejaVu Sans Mono", monospace;
+}
+
+/* ---------- layout ---------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 18px 32px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.brand {
+  font-family: "Doto", monospace;
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: 2px;
+  text-decoration: none;
+}
+
+.brand .red-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: top;
+}
+
+.nav {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.nav a {
+  color: var(--muted);
+  text-decoration: none;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 2px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid transparent;
+}
+
+.nav a:hover,
+.nav a.router-link-exact-active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.topbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 36px 32px 60px 32px;
+}
+
+.page-title {
+  font-family: "Doto", monospace;
+  font-weight: 800;
+  font-size: 40px;
+  letter-spacing: 1px;
+  margin: 0 0 6px 0;
+}
+
+.page-subtitle {
+  color: var(--muted);
+  margin: 0 0 28px 0;
+}
+
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 24px;
+}
+
+/* ---------- cards ---------- */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 22px;
+}
+
+.label {
+  color: var(--muted);
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+
+.big-value {
+  font-family: "Doto", monospace;
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.1;
+  word-break: break-all;
+  margin-bottom: 14px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.row:first-of-type {
+  border-top: none;
+}
+
+.row .key {
+  color: var(--muted);
+}
+
+/* a small round status light */
+.status-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 8px;
+  background: var(--text);
+}
+
+.status-dot.bad {
+  background: var(--accent);
+}
+
+/* ---------- buttons and inputs ---------- */
+
+.btn {
+  font: inherit;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--text);
+  background: var(--text);
+  color: var(--bg);
+  cursor: pointer;
+}
+
+.btn:hover {
+  opacity: 0.85;
+}
+
+.btn.outline {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--line);
+}
+
+.btn.danger {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.btn:focus-visible,
+input:focus-visible,
+select:focus-visible,
+.nav a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.message {
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-size: 14px;
+  border: 1px solid var(--line);
+}
+
+.message.error {
+  border-color: var(--accent);
+  color: var(--accent);
+}

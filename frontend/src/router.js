@@ -5,6 +5,7 @@ import HomePage from './pages/HomePage.vue'
 import LoginPage from './pages/LoginPage.vue'
 import RegisterPage from './pages/RegisterPage.vue'
 import AccountPage from './pages/AccountPage.vue'
+import DevicesPage from './pages/DevicesPage.vue'
 import NotFoundPage from './pages/NotFoundPage.vue'
 
 const routes = [
@@ -13,6 +14,7 @@ const routes = [
   { path: '/register', component: RegisterPage },
   // meta.needsLogin: only for logged-in users
   { path: '/account', component: AccountPage, meta: { needsLogin: true } },
+  { path: '/devices', component: DevicesPage, meta: { needsLogin: true } },
   // Any other URL shows the "not found" page.
   { path: '/:pathMatch(.*)*', component: NotFoundPage },
 ]

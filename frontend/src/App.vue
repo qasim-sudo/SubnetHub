@@ -23,6 +23,7 @@ function toggleTheme() {
     <nav class="nav">
       <RouterLink to="/">Status</RouterLink>
       <template v-if="currentUser">
+        <RouterLink to="/devices">Devices</RouterLink>
         <RouterLink to="/account">Account</RouterLink>
       </template>
       <template v-else>

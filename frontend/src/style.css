@@ -410,10 +410,6 @@ select:focus {
   color: var(--accent);
 }
 
-.section-label {
-  margin: 28px 0 10px 0;
-}
-
 /* thin bar that shows how full a subnet is */
 .usage {
   height: 6px;

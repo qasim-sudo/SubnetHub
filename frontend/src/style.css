@@ -261,3 +261,71 @@ select:focus-visible,
   border-color: var(--accent);
   color: var(--accent);
 }
+
+.message.success {
+  border-color: var(--text);
+}
+
+/* ---------- forms ---------- */
+
+.form-box {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+}
+
+.field .label {
+  margin-bottom: 6px;
+}
+
+input,
+select {
+  font: inherit;
+  color: var(--text);
+  background: var(--input-bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 14px;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--text);
+}
+
+.form .btn {
+  align-self: flex-start;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0;
+}
+
+/* small pill for roles and statuses */
+.badge {
+  display: inline-block;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 10px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.user-chip {
+  color: var(--muted);
+  font-size: 13px;
+}

@@ -1,10 +1,18 @@
 // The pages of the app and their URLs.
 import { createRouter, createWebHistory } from 'vue-router'
+import { currentUser, loadCurrentUserOnce } from './auth.js'
 import HomePage from './pages/HomePage.vue'
+import LoginPage from './pages/LoginPage.vue'
+import RegisterPage from './pages/RegisterPage.vue'
+import AccountPage from './pages/AccountPage.vue'
 import NotFoundPage from './pages/NotFoundPage.vue'
 
 const routes = [
   { path: '/', component: HomePage },
+  { path: '/login', component: LoginPage },
+  { path: '/register', component: RegisterPage },
+  // meta.needsLogin: only for logged-in users
+  { path: '/account', component: AccountPage, meta: { needsLogin: true } },
   // Any other URL shows the "not found" page.
   { path: '/:pathMatch(.*)*', component: NotFoundPage },
 ]
@@ -12,6 +20,17 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes: routes,
+})
+
+// Before every page change: if the page needs a login and nobody is logged in,
+// go to the login page instead. The backend still checks every request (401/403);
+// this only saves the user from seeing an empty page.
+router.beforeEach(async function (to) {
+  await loadCurrentUserOnce()
+  if (to.meta.needsLogin && currentUser.value === null) {
+    return '/login'
+  }
+  return true
 })
 
 export default router

@@ -2,6 +2,7 @@
 <script setup>
 import { ref } from 'vue'
 import { getTheme, setTheme } from './theme.js'
+import { currentUser } from './auth.js'
 
 const theme = ref(getTheme())
 
@@ -21,9 +22,19 @@ function toggleTheme() {
 
     <nav class="nav">
       <RouterLink to="/">Status</RouterLink>
+      <template v-if="currentUser">
+        <RouterLink to="/account">Account</RouterLink>
+      </template>
+      <template v-else>
+        <RouterLink to="/login">Log in</RouterLink>
+        <RouterLink to="/register">Register</RouterLink>
+      </template>
     </nav>
 
     <div class="topbar-right">
+      <span v-if="currentUser" class="user-chip">
+        {{ currentUser.full_name }} <span class="badge">{{ currentUser.role }}</span>
+      </span>
       <button class="btn outline" @click="toggleTheme">
         <span v-if="theme === 'dark'">Light mode</span>
         <span v-else>Dark mode</span>

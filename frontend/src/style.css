@@ -44,7 +44,7 @@ body {
   /* the small dot grid in the background */
   background-image: radial-gradient(var(--dot) 1px, transparent 1px);
   background-size: 18px 18px;
-  /* the grid stays still when scrolling, so the lit squares stay on the dots */
+  /* the grid stays still when scrolling, like the network drawing on top of it */
   background-attachment: fixed;
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -77,16 +77,7 @@ a {
   font-size: 26px;
   letter-spacing: 2px;
   text-decoration: none;
-}
-
-.brand .red-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-left: 4px;
-  border-radius: 50%;
-  background: var(--accent);
-  vertical-align: top;
+  white-space: nowrap;
 }
 
 .nav {
@@ -116,6 +107,12 @@ a {
   display: flex;
   align-items: center;
   gap: 14px;
+  flex-shrink: 0;
+}
+
+/* "Dark mode" / "Light mode" always on one line */
+.topbar .btn {
+  white-space: nowrap;
 }
 
 .page {
@@ -478,22 +475,28 @@ option {
   }
 }
 
-/* ---------- small screens (phones) ---------- */
+/* ---------- medium screens: the menu gets its own row under the logo ---------- */
 
-@media (max-width: 760px) {
+@media (max-width: 1100px) {
   .topbar {
     flex-wrap: wrap;
     gap: 12px 18px;
-    padding: 14px 16px;
-  }
-
-  .topbar-right {
-    margin-left: auto;
   }
 
   .nav {
     order: 3;
     width: 100%;
+  }
+}
+
+/* ---------- small screens (phones) ---------- */
+
+@media (max-width: 760px) {
+  .topbar {
+    padding: 14px 16px;
+  }
+
+  .nav {
     gap: 14px;
   }
 

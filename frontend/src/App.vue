@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import { getTheme, setTheme } from './theme.js'
 import { currentUser, isAdmin } from './auth.js'
 import NetworkArt from './components/NetworkArt.vue'
+import ProfileMenu from './components/ProfileMenu.vue'
 
 const theme = ref(getTheme())
 
@@ -31,7 +32,6 @@ function toggleTheme() {
         <RouterLink to="/my-ips">My IPs</RouterLink>
         <RouterLink to="/labs">Labs</RouterLink>
         <RouterLink v-if="isAdmin()" to="/admin/requests">Approve</RouterLink>
-        <RouterLink to="/account">Account</RouterLink>
       </template>
       <template v-else>
         <RouterLink to="/login">Log in</RouterLink>
@@ -40,13 +40,11 @@ function toggleTheme() {
     </nav>
 
     <div class="topbar-right">
-      <span v-if="currentUser" class="user-chip">
-        {{ currentUser.full_name }} <span class="badge">{{ currentUser.role }}</span>
-      </span>
       <button class="btn outline" @click="toggleTheme">
         <span v-if="theme === 'dark'">Light mode</span>
         <span v-else>Dark mode</span>
       </button>
+      <ProfileMenu v-if="currentUser" />
     </div>
   </header>
 
@@ -54,5 +52,5 @@ function toggleTheme() {
     <RouterView />
   </main>
 
-  <footer class="footer">SubnetHub &middot; Straw Hat &middot; CN Project Phase 2</footer>
+  <footer class="footer">SubnetHub &middot; Straw Hat</footer>
 </template>

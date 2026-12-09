@@ -418,3 +418,23 @@ select:focus {
   height: 100%;
   background: var(--accent);
 }
+
+/* status filter buttons on the admin requests page */
+.filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.note-input {
+  padding: 6px 10px;
+  font-size: 13px;
+  width: 180px;
+}

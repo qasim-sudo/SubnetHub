@@ -2,7 +2,7 @@
 <script setup>
 import { ref } from 'vue'
 import { getTheme, setTheme } from './theme.js'
-import { currentUser } from './auth.js'
+import { currentUser, isAdmin } from './auth.js'
 
 const theme = ref(getTheme())
 
@@ -27,6 +27,7 @@ function toggleTheme() {
         <RouterLink to="/requests">Request IP</RouterLink>
         <RouterLink to="/my-ips">My IPs</RouterLink>
         <RouterLink to="/labs">Labs</RouterLink>
+        <RouterLink v-if="isAdmin()" to="/admin/requests">Approve</RouterLink>
         <RouterLink to="/account">Account</RouterLink>
       </template>
       <template v-else>

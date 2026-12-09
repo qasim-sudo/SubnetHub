@@ -534,3 +534,56 @@ option {
     align-self: flex-start;
   }
 }
+
+/* ---------- profile icon (initials in a circle) ---------- */
+
+.avatar {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-family: "Doto", monospace;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.avatar:hover,
+.avatar.active {
+  border-color: var(--text);
+}
+
+.avatar.big {
+  width: 54px;
+  height: 54px;
+  font-size: 22px;
+  cursor: default;
+}
+
+.avatar.huge {
+  width: 96px;
+  height: 96px;
+  font-size: 38px;
+  cursor: default;
+  border-color: var(--text);
+}
+
+/* small red light on the icon: "you are logged in" */
+.online-dot {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+}

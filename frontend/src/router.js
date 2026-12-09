@@ -8,6 +8,7 @@ import AccountPage from './pages/AccountPage.vue'
 import DevicesPage from './pages/DevicesPage.vue'
 import RequestsPage from './pages/RequestsPage.vue'
 import MyIpsPage from './pages/MyIpsPage.vue'
+import LabsPage from './pages/LabsPage.vue'
 import NotFoundPage from './pages/NotFoundPage.vue'
 
 const routes = [
@@ -19,6 +20,7 @@ const routes = [
   { path: '/devices', component: DevicesPage, meta: { needsLogin: true } },
   { path: '/requests', component: RequestsPage, meta: { needsLogin: true } },
   { path: '/my-ips', component: MyIpsPage, meta: { needsLogin: true } },
+  { path: '/labs', component: LabsPage, meta: { needsLogin: true } },
   // Any other URL shows the "not found" page.
   { path: '/:pathMatch(.*)*', component: NotFoundPage },
 ]

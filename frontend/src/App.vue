@@ -26,6 +26,7 @@ function toggleTheme() {
         <RouterLink to="/devices">Devices</RouterLink>
         <RouterLink to="/requests">Request IP</RouterLink>
         <RouterLink to="/my-ips">My IPs</RouterLink>
+        <RouterLink to="/labs">Labs</RouterLink>
         <RouterLink to="/account">Account</RouterLink>
       </template>
       <template v-else>

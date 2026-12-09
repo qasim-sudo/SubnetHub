@@ -400,3 +400,21 @@ select:focus {
   border-color: var(--accent);
   color: var(--accent);
 }
+
+.section-label {
+  margin: 28px 0 10px 0;
+}
+
+/* thin bar that shows how full a subnet is */
+.usage {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+  margin: 0 0 12px 0;
+}
+
+.usage-fill {
+  height: 100%;
+  background: var(--accent);
+}

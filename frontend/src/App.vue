@@ -3,7 +3,7 @@
 import { ref } from 'vue'
 import { getTheme, setTheme } from './theme.js'
 import { currentUser, isAdmin } from './auth.js'
-import GlobeArt from './components/GlobeArt.vue'
+import PacketGridArt from './components/PacketGridArt.vue'
 import ProfileMenu from './components/ProfileMenu.vue'
 
 const theme = ref(getTheme())
@@ -19,7 +19,7 @@ function toggleTheme() {
 </script>
 
 <template>
-  <GlobeArt />
+  <PacketGridArt />
 
   <header class="topbar">
     <RouterLink to="/" class="brand">SUBNETHUB<span class="red-dot"></span></RouterLink>

@@ -44,6 +44,8 @@ body {
   /* the small dot grid in the background */
   background-image: radial-gradient(var(--dot) 1px, transparent 1px);
   background-size: 18px 18px;
+  /* the grid stays still when scrolling, so the lit squares stay on the dots */
+  background-attachment: fixed;
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 15px;

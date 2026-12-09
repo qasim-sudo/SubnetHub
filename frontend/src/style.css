@@ -18,6 +18,9 @@
   --accent: #d71921;
   --dot: rgba(255, 255, 255, 0.07);
   --input-bg: #050505;
+  --art: rgba(255, 255, 255, 0.10);
+  --art-strong: rgba(255, 255, 255, 0.22);
+  color-scheme: dark;
 }
 
 :root[data-theme="light"] {
@@ -29,6 +32,9 @@
   --accent: #d71921;
   --dot: rgba(0, 0, 0, 0.08);
   --input-bg: #fafaf8;
+  --art: rgba(0, 0, 0, 0.10);
+  --art-strong: rgba(0, 0, 0, 0.22);
+  color-scheme: light;
 }
 
 * {
@@ -189,6 +195,7 @@ a {
 
 .row .key {
   color: var(--muted);
+  white-space: nowrap;
 }
 
 /* a small round status light */
@@ -437,4 +444,93 @@ select:focus {
   padding: 6px 10px;
   font-size: 13px;
   width: 180px;
+}
+
+/* ---------- dropdowns ----------
+   Browsers draw the open list of a <select> themselves (that was the blue highlight).
+   Newer browsers let us style it with "appearance: base-select"; older ones still
+   get the theme colours for the list items. */
+
+option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+
+  ::picker(select) {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 6px;
+    margin-top: 4px;
+  }
+
+  option {
+    padding: 8px 12px;
+    border-radius: 8px;
+  }
+
+  option:hover,
+  option:focus-visible {
+    background: var(--line);
+  }
+
+  option:checked {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  option::checkmark {
+    display: none;
+  }
+
+  select::picker-icon {
+    color: var(--muted);
+  }
+}
+
+/* ---------- small screens (phones) ---------- */
+
+@media (max-width: 760px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    padding: 14px 16px;
+  }
+
+  .topbar-right {
+    margin-left: auto;
+  }
+
+  .user-chip {
+    display: none;
+  }
+
+  .nav {
+    order: 3;
+    width: 100%;
+    gap: 14px;
+  }
+
+  .page {
+    padding: 24px 16px 40px 16px;
+  }
+
+  .page-title {
+    font-size: 30px;
+  }
+
+  .form-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-row .btn {
+    align-self: flex-start;
+  }
 }

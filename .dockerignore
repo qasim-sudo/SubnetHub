@@ -1,0 +1,11 @@
+# Files that never go into the Docker image (keeps secrets and junk out).
+.env
+docker/.env
+docker/certs/
+.git/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+frontend/
+tests/

@@ -1,0 +1,83 @@
+# SubnetHub in Docker (Phase 3): three containers on one user-defined network.
+# Run on the Docker VM (bsai25006-docker, 192.168.6.30) from the docker/ folder:
+#   docker compose up -d --build
+# Only port 443 of the web container is published. api (8000) and db (5432)
+# can only be reached by other containers on lab-net.
+# Secrets come from docker/.env (copy docker/.env.example, never commit it).
+
+# Project name: containers are called subnethub-web-1, subnethub-api-1, subnethub-db-1.
+name: subnethub
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      # Named volume: the data survives "docker compose down" and restarts.
+      - db-data:/var/lib/postgresql/data
+    networks:
+      - lab-net
+    # "healthy" once PostgreSQL accepts connections, so api waits for it.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build:
+      # Build from the repo root so the image can copy app/ and scripts/.
+      context: ..
+      dockerfile: docker/Dockerfile
+    # Shown by /health (otherwise it would be a random container ID).
+    hostname: subnethub-api
+    environment:
+      # "db" is the name of the database container (Docker DNS on lab-net).
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES}
+      FERNET_KEY: ${FERNET_KEY}
+      COOKIE_SECURE: "true"
+      SERVER_IP: ${SERVER_IP}
+      WEB_CONTAINER_IP: 172.28.0.10
+    networks:
+      - lab-net
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    image: nginx:stable
+    ports:
+      # The only published port: Docker VM port 443 -> web container port 443.
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+      - ../frontend/dist:/usr/share/nginx/html:ro
+    networks:
+      lab-net:
+        # A fixed IP, so the backend knows which address may send X-Forwarded-* headers.
+        ipv4_address: 172.28.0.10
+    # Start Nginx only after the backend container has started.
+    depends_on:
+      - api
+    restart: unless-stopped
+
+networks:
+  lab-net:
+    # Without "name:" compose would call it docker_lab-net.
+    name: lab-net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+          gateway: 172.28.0.1
+
+volumes:
+  db-data:

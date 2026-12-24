@@ -7,7 +7,7 @@ SubnetHub is a web app that helps a university manage the IP addresses of its co
 Course project for the Data Communication and Computer Networks Lab, ITU Lahore.
 Team: **Ali** and **Qasim**.
 
-> **Status: Phase 2 (Frontend, Integration & VM Deployment).** Phase 1 built the backend, database and socket programs. Phase 2 adds the Vue 3 frontend and runs the app on two VMs: Nginx + frontend on VM1, backend + PostgreSQL on VM2. Everything is still plain HTTP; HTTPS, UFW and containers come in Phase 3.
+> **Status: Phase 3 (Network Security, Docker & Submission).** Phase 1 built the backend, database and socket programs. Phase 2 added the Vue 3 frontend and ran the app on two VMs. Phase 3 locks the VMs down (HTTPS, login rate limit, UFW) and runs the same app in Docker on a third VM.
 
 ---
 
@@ -86,13 +86,16 @@ The login token is an HttpOnly cookie, so the frontend never sees it; it asks `G
 | Sockets | Python `socket` module, TCP port 9000 |
 | Frontend | Vue 3 + Vite, vue-router, plain `fetch` (relative `/api/v1/...` URLs) |
 | Servers (Phase 2) | Nginx on VM1; gunicorn with uvicorn workers under systemd on VM2 |
+| Security (Phase 3) | Self-signed TLS (TLS 1.2/1.3 only), Nginx `limit_req` on login, UFW on both VMs |
+| Containers (Phase 3) | Docker Engine + Compose: `nginx:stable`, `python:3.12-slim`, `postgres:16` |
 | Tooling | uv, pytest, npm |
 
 ## Ports
 
 | Port | Service | Bound to |
 |---|---|---|
-| 80 | Nginx (Phase 2, VM1) | all interfaces of VM1 |
+| 80 | Nginx on VM1 (Phase 3: only a 301 redirect to HTTPS) | all interfaces of VM1 |
+| 443 | Nginx with TLS (Phase 3, VM1 and the web container) | VM1; Docker VM (the only published port) |
 | 8000 | FastAPI backend | laptop: `0.0.0.0`; VM2: `192.168.6.20` (gunicorn) |
 | 9000 | Socket server | `127.0.0.1` or `0.0.0.0` (depends on the test) |
 | 5432 | PostgreSQL | `127.0.0.1` only (refused from other PCs) |
@@ -275,6 +278,55 @@ Open `http://192.168.6.10` on the laptop: log in, add a device, see it in the li
 
 ---
 
+## Phase 3: security and Docker
+
+Network: VM1 `bsai25006-web` 192.168.6.10, VM2 `bsai25006-api` 192.168.6.20,
+Docker VM `bsai25006-docker` 192.168.6.30, laptop (admin IP) 192.168.6.1.
+The files are in `deploy/` (VMs) and `docker/` (containers).
+
+### HTTPS on VM1
+
+```bash
+sudo bash deploy/make_cert.sh bsai25006-web 192.168.6.10 /etc/nginx/certs   # on VM1
+sudo cp deploy/nginx-lab.conf /etc/nginx/sites-available/lab
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+On VM2: set `COOKIE_SECURE=true` in `/opt/subnethub/.env`, copy the new `deploy/subnethub.service`
+(it has `--forwarded-allow-ips=192.168.6.10`), then
+`sudo systemctl daemon-reload && sudo systemctl restart subnethub`.
+
+The config also has the login rate limit (5 per minute, burst 3, answer 429).
+Test it with `bash deploy/test_rate_limit.sh https://192.168.6.10`.
+
+### Firewall
+
+From each VM's **console** (not SSH): `sudo bash deploy/ufw_web.sh` on VM1 and
+`sudo bash deploy/ufw_api.sh` on VM2. Both add the SSH rule (admin IP only) before enabling.
+
+### Docker VM
+
+Install Docker Engine (not Docker Desktop) from Docker's apt repository, and do not enable UFW
+there. Then, with the repo on the Docker VM:
+
+```bash
+cd frontend && npm run build && cd ..          # or copy frontend/dist from the laptop
+bash deploy/make_cert.sh bsai25006-docker 192.168.6.30 docker/certs
+cp docker/.env.example docker/.env             # fill in real values
+cd docker
+docker compose up -d --build
+docker compose exec api python -m scripts.setup_db admin
+curl -k https://localhost/api/v1/health
+```
+
+Only port 443 is published. If you rebuild only the api container and get a 502, run
+`docker compose restart web` (Nginx looks up the name `api` when it starts).
+
+Evidence steps: `docs/PHASE3_EVIDENCE.md`. Break and fix: `docs/BREAK_AND_FIX.md`.
+Answers: `docs/PHASE3_ANSWERS.md`.
+
+---
+
 ## Security notes
 
 - Passwords are hashed with bcrypt.
@@ -282,6 +334,9 @@ Open `http://192.168.6.10` on the laptop: log in, add a device, see it in the li
 - The device MAC address is encrypted at rest with Fernet and decrypted only by the API.
 - Secrets live in `.env`, which is never committed.
 - The database only listens on `127.0.0.1`.
+- Phase 3: HTTPS only (port 80 redirects), the cookie gets the `Secure` flag, login is rate limited by Nginx,
+  UFW allows only 443/80 on VM1 and 8000 from VM1 on VM2, SSH only from the admin IP.
+- In Docker only port 443 is published; the backend and database are reachable only on `lab-net`.
 
 ---
 

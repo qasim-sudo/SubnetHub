@@ -16,7 +16,8 @@ Group=subnethub
 # The app reads its .env from this folder.
 WorkingDirectory=/opt/subnethub
 # 2 uvicorn workers under gunicorn, listening only on VM2's lab IP, port 8000.
-ExecStart=/opt/subnethub/.venv/bin/gunicorn app.main:app --worker-class uvicorn_worker.UvicornWorker --workers 2 --bind 192.168.6.20:8000
+# --forwarded-allow-ips: trust the X-Forwarded-* headers only when they come from Nginx on VM1.
+ExecStart=/opt/subnethub/.venv/bin/gunicorn app.main:app --worker-class uvicorn_worker.UvicornWorker --workers 2 --bind 192.168.6.20:8000 --forwarded-allow-ips=192.168.6.10
 # If it crashes, start it again after 3 seconds.
 Restart=always
 RestartSec=3
